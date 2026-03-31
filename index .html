@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rodízio de Organistas Pro</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #fdf2f5; 
+            --white: #ffffff;
+            --deep-pink: #ad1457;
+            --soft-pink: #fce4ec;
+            --text-gray: #757575;
+            --header-pink: #f06292;
+            --amber-warn: #ff8f00;
+            --green-confirm: #2e7d32;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .signature { position: absolute; top: 10px; left: 10px; font-size: 0.7rem; color: var(--deep-pink); font-weight: bold; z-index: 10; }
+        header { margin-top: 50px; text-align: center; width: 100%; margin-bottom: 15px; }
+        header h1 { margin: 0; font-size: 1.3rem; color: var(--deep-pink); font-weight: 300; text-transform: uppercase; }
+        
+        .ccb-logo-main { font-size: 2.5rem; font-weight: 900; color: var(--deep-pink); letter-spacing: 8px; margin-bottom: 20px; text-shadow: 1px 1px 2px rgba(0,0,0,0.05); }
+
+        .container { width: 95%; max-width: 450px; display: flex; flex-direction: column; gap: 10px; padding-bottom: 100px; }
+
+        /* AVISO STYLE */
+        .aviso-card { background: #fff9c4; border-left: 5px solid var(--amber-warn); padding: 15px; border-radius: 15px; margin-bottom: 15px; font-size: 0.85rem; color: #5d4037; box-shadow: 0 4px 10px rgba(0,0,0,0.05); animation: fadeIn 0.5s; }
+        .aviso-card h4 { margin: 0 0 5px 0; color: var(--amber-warn); display: flex; align-items: center; gap: 5px; font-size: 0.9rem; }
+
+        #menu-inicial { width: 100%; display: flex; flex-direction: column; gap: 15px; align-items: center; text-align: center; }
+        .main-card { background: var(--white); width: 100%; padding: 35px 0; border-radius: 25px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); cursor: pointer; border: 1px solid var(--soft-pink); }
+        .main-card i { font-size: 3rem; color: var(--deep-pink); }
+        .adm-btn { background: white; padding: 8px 30px; border-radius: 15px; border: 1px solid var(--soft-pink); color: var(--deep-pink); font-size: 0.75rem; font-weight: bold; cursor: pointer; }
+
+        #view-rodizio, #view-adm, #view-login { display: none; width: 100%; animation: fadeIn 0.4s; }
+        .rodizio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 15px; }
+        .item-card { background: white; padding: 8px 4px; border-radius: 10px; text-align: center; border: 1px solid var(--soft-pink); font-size: 0.75rem; color: var(--text-gray); font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 35px; gap: 4px; }
+        .item-card.active { background: var(--deep-pink); color: white; border-color: var(--deep-pink); }
+
+        .adm-tabs { display: flex; gap: 5px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px; width: 100%; }
+        .tab-btn { background: white; border: 1px solid var(--soft-pink); color: var(--deep-pink); padding: 8px 10px; border-radius: 10px; font-size: 0.65rem; font-weight: bold; cursor: pointer; white-space: nowrap; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .tab-btn i { font-size: 1.2rem; }
+        .tab-btn.active { background: var(--deep-pink); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .adm-panel { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .adm-panel h3 { color: var(--deep-pink); margin-top: 0; font-size: 0.9rem; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .form-group { margin-bottom: 12px; display: flex; flex-direction: column; }
+        .form-group label { font-size: 0.7rem; color: #777; margin-bottom: 4px; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { padding: 10px; border-radius: 10px; border: 1px solid #ddd; font-size: 0.85rem; outline: none; }
+        .btn-save { background: var(--deep-pink); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #eee; font-size: 0.8rem; }
+        .btn-del { color: #d32f2f; cursor: pointer; font-size: 1.1rem; }
+
+        .month-section { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 15px; }
+        .month-header { background: var(--header-pink); color: white; padding: 10px; text-align: center; font-weight: bold; }
+        .date-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #f9f9f9; }
+        .date-col { color: #000; min-width: 45px; line-height: 1.2; }
+        .date-col b { font-size: 1rem; }
+        .date-col small { font-size: 0.7rem; font-weight: 500; }
+
+        .name-pill { flex-grow: 1; margin-left: 12px; background: white; border: 1px solid #eee; padding: 8px; border-radius: 12px; text-align: center; font-size: 0.9rem; cursor: pointer; color: #555; }
+        .name-pill.confirmado { border: 1.5px solid var(--green-confirm); background: #f1f8e9; color: var(--green-confirm); font-weight: bold; }
+        .name-pill.em-troca { border: 1.5px solid var(--amber-warn); background: #fffdf0; color: var(--amber-warn); font-weight: bold; }
+
+        .btn-home { position: fixed; bottom: 65px; right: 15px; background: var(--deep-pink); color: white; width: 40px; height: 40px; border-radius: 50%; display: none; align-items: center; justify-content: center; cursor: pointer; z-index: 100; }
+        .emblema-ccb { position: fixed; bottom: 15px; right: 15px; width: 40px; height: 40px; background: white; color: var(--deep-pink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.6rem; border: 1px solid var(--soft-pink); }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="signature">by: TL</div>
+<header><h1>Rodízio de Organistas</h1></header>
+
+<div class="container">
+    <div id="menu-inicial">
+        <div class="ccb-logo-main">CCB</div>
+        <div class="main-card" onclick="abrirView('rodizio')"><i class="material-icons">piano</i><h2>RODÍZIO</h2></div>
+        <div class="adm-section">
+            <div class="adm-btn" onclick="abrirLogin()">ADMINISTRAÇÃO</div>
+        </div>
+    </div>
+
+    <div id="view-login">
+        <div class="adm-panel">
+            <h3>Acesso Restrito</h3>
+            <div class="form-group"><input type="text" id="user" placeholder="Usuário"></div>
+            <div class="form-group"><input type="password" id="pass" placeholder="Senha"></div>
+            <button class="btn-save" style="width:100%" onclick="validarLogin()">ENTRAR</button>
+        </div>
+    </div>
+
+    <div id="view-rodizio">
+        <div id="area-avisos"></div>
+
+        <div class="search-area" style="background: white; padding: 8px 15px; border-radius: 50px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--soft-pink); margin-bottom: 12px;">
+            <i class="material-icons" style="color: var(--deep-pink); font-size: 1.2rem;">search</i>
+            <input type="text" id="inputBusca" placeholder="Buscar meu nome..." onkeyup="buscarMinhaEscala()" style="border:none; outline:none; width:100%; font-size:0.85rem;">
+        </div>
+        <div class="rodizio-grid" id="grid-igrejas"></div>
+        <div id="display-content"></div>
+    </div>
+
+    <div id="view-adm">
+        <div class="adm-tabs">
+            <button class="tab-btn active" onclick="switchTab(event, 'tab-periodo')"><i class="material-icons">calendar_today</i>PERÍODO</button>
+            <button class="tab-btn" onclick="switchTab(event, 'tab-igrejas')"><i class="material-icons">church</i>IGREJAS</button>
+            <button class="tab-btn" onclick="switchTab(event, 'tab-organistas')"><i class="material-icons">reorder</i>RODÍZIO</button>
+            <button class="tab-btn" onclick="switchTab(event, 'tab-avisos')"><i class="material-icons">campaign</i>AVISOS</button>
+        </div>
+
+        <div id="tab-periodo" class="tab-content active">
+            <div class="adm-panel">
+                <h3><i class="material-icons">settings</i> Configurar Período</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+                    <div class="form-group"><label>Mês Início</label><select id="mesIni"></select></div>
+                    <div class="form-group"><label>Mês Fim</label><select id="mesFim"></select></div>
+                    <div class="form-group"><label>Ano Inicial</label><select id="anoIni"></select></div>
+                    <div class="form-group"><label>Ano Final</label><select id="anoFim"></select></div>
+                </div>
+                <button class="btn-save" style="width:100%" onclick="salvarPeriodo()">Salvar Período</button>
+            </div>
+        </div>
+
+        <div id="tab-igrejas" class="tab-content">
+            <div class="adm-panel">
+                <h3><i class="material-icons">church</i> Gerenciar Igrejas</h3>
+                <div class="form-group"><label>Nome da Localidade</label><input type="text" id="novaIgreja" placeholder="Ex: Central"></div>
+                <div class="form-group">
+                    <label>Dias de Culto</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;">
+                        <label style="font-size:0.65rem;"><input type="checkbox" class="dia-check" value="0"> Dom</label>
+                        <label style="font-size:0.65rem;"><input type="checkbox" class="dia-check" value="1"> Seg</label>
+                        <label style="font-size:0.65rem;"><input type="checkbox" class="dia-check" value="2"> Ter</label>
+                        <label style="font-size:0.65rem;"><input type="checkbox" class="dia-check" value="3"> Qua</label>
+                        <label style="font-size:0.65rem;"><input type="checkbox" class="dia-check" value="4"> Qui</label>
+                        <label style="font-size:0.65rem;"><input type="checkbox" class="dia-check" value="5"> Sex</label>
+                        <label style="font-size:0.65rem;"><input type="checkbox" class="dia-check" value="6"> Sáb</label>
+                    </div>
+                </div>
+                <button class="btn-save" style="width:100%" onclick="addIgreja()">Adicionar Localidade</button>
+                <div id="lista-igrejas-adm" style="margin-top:15px"></div>
+            </div>
+        </div>
+
+        <div id="tab-organistas" class="tab-content">
+            <div class="adm-panel">
+                <h3><i class="material-icons">reorder</i> Sequência de Nomes</h3>
+                <div class="form-group"><label>Igreja</label><select id="selIgrejaRodizio" onchange="carregarSequenciaAtual(this.value)"></select></div>
+                <div class="form-group"><label>Nomes (Separe por vírgula)</label><textarea id="sequenciaNomes" rows="6"></textarea></div>
+                <button class="btn-save" style="width:100%" onclick="salvarSequenciaRodizio()">Salvar Sequência</button>
+            </div>
+        </div>
+
+        <div id="tab-avisos" class="tab-content">
+            <div class="adm-panel">
+                <h3><i class="material-icons">campaign</i> Mural de Avisos</h3>
+                <div class="form-group">
+                    <label>Mensagem para as Organistas</label>
+                    <textarea id="txtAviso" rows="5" placeholder="Digite aqui avisos sobre ensaios, reuniões, etc..."></textarea>
+                </div>
+                <button class="btn-save" style="width:100%" onclick="salvarAviso()">Publicar Aviso</button>
+                <button onclick="limparAviso()" style="width:100%; margin-top:10px; background:none; border:none; color:red; font-size:0.7rem; cursor:pointer">REMOVER AVISO ATUAL</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal-opcoes" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;" onclick="fecharModal()">
+    <div class="modal-box" style="background:white; width:80%; padding:20px; border-radius:20px; text-align:center" onclick="event.stopPropagation()">
+        <h3 id="modal-nome" style="color:var(--deep-pink)">Nome</h3>
+        <div style="display:flex; flex-direction:column; gap:10px">
+            <button onclick="confirmarPresenca()" style="padding:12px; border:none; background:#e8f5e9; color:green; border-radius:10px; font-weight:bold">Confirmar Presença</button>
+            <button onclick="solicitarTroca()" style="padding:12px; border:none; background:#fff3e0; color:orange; border-radius:10px; font-weight:bold">Solicitar Troca</button>
+            <button onclick="fecharModal()" style="padding:10px; border:none; background:#eee; border-radius:10px">Sair</button>
+        </div>
+    </div>
+</div>
+
+<div class="btn-home" id="btn-home" onclick="irHome()"><i class="material-icons">home</i></div>
+<div class="emblema-ccb">CCB</div>
+<div id="snackbar" style="visibility:hidden; position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#333; color:white; padding:10px 20px; border-radius:20px; font-size:0.8rem; z-index:2000"></div>
+
+<script>
+    const nomesMeses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    const diasSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+    
+    // ESTADO DA APLICAÇÃO (Carrega do LocalStorage ou usa padrão)
+    let config = JSON.parse(localStorage.getItem('ccb_config')) || { mesIni: 3, mesFim: 7, anoIni: 2026, anoFim: 2026 };
+    let igrejas = JSON.parse(localStorage.getItem('ccb_igrejas')) || ['Central', 'Cidade Futuro', 'Cidade Nova', 'Hermírio Simões', 'Juazeiro', 'Lagoa das Pedras', 'Minação', 'Populares', 'RJM'];
+    let listas = JSON.parse(localStorage.getItem('ccb_listas')) || {
+        'Central': ["Josy", "Carol", "Cássia", "Lely", "Raquel", "Viviane", "Lucy", "Mariana", "Laila"],
+        'Cidade Futuro': ["Daisy", "Mariana"],
+        'Cidade Nova': ["Carol", "Lucy", "Jemima", "Rebeca", "Raquel"],
+        'Hermírio Simões': ["Camile", "Deise"],
+        'Juazeiro': ["Lely", "Josy"],
+        'Lagoa das Pedras': ["Carol", "Maeli", "Sara"],
+        'Minação': ["Daisy", "Rízia", "Tarsila"],
+        'Populares': ["Cássia", "Lely"],
+        'RJM': ["Isabel", "Sara", "Cássia", "Raquel"]
+    };
+    let regras = JSON.parse(localStorage.getItem('ccb_regras')) || { 
+        'Central':[0,3,5], 'Cidade Futuro':[2], 'Cidade Nova':[2,4], 'Hermírio Simões':[4], 
+        'Juazeiro':[2,6], 'Lagoa das Pedras':[2], 'Minação':[1,6], 'Populares':[4], 'RJM':[0] 
+    };
+    let avisoGeral = localStorage.getItem('ccb_aviso') || "";
+    let confirmados = JSON.parse(localStorage.getItem('ccb_confirmados')) || [];
+    let trocasAtivas = JSON.parse(localStorage.getItem('ccb_trocas')) || [];
+    let dadosSelecao = {};
+
+    window.onload = () => {
+        carregarCombosAdm();
+        renderGridIgrejas();
+        renderListaIgrejasAdm();
+        renderizarAviso();
+        document.getElementById('txtAviso').value = avisoGeral;
+    };
+
+    function salvarLocal() {
+        localStorage.setItem('ccb_config', JSON.stringify(config));
+        localStorage.setItem('ccb_igrejas', JSON.stringify(igrejas));
+        localStorage.setItem('ccb_listas', JSON.stringify(listas));
+        localStorage.setItem('ccb_regras', JSON.stringify(regras));
+        localStorage.setItem('ccb_aviso', avisoGeral);
+        localStorage.setItem('ccb_confirmados', JSON.stringify(confirmados));
+        localStorage.setItem('ccb_trocas', JSON.stringify(trocasAtivas));
+    }
+
+    // --- FUNÇÕES DE AVISO ---
+    function salvarAviso() {
+        avisoGeral = document.getElementById('txtAviso').value.trim();
+        salvarLocal();
+        renderizarAviso();
+        toast("Aviso publicado!");
+    }
+
+    function limparAviso() {
+        if(confirm("Remover o aviso atual?")) {
+            avisoGeral = "";
+            document.getElementById('txtAviso').value = "";
+            salvarLocal();
+            renderizarAviso();
+            toast("Aviso removido!");
+        }
+    }
+
+    function renderizarAviso() {
+        const area = document.getElementById('area-avisos');
+        if (avisoGeral) {
+            area.innerHTML = `
+                <div class="aviso-card">
+                    <h4><i class="material-icons">campaign</i> COMUNICADO</h4>
+                    ${avisoGeral.replace(/\n/g, '<br>')}
+                </div>`;
+        } else {
+            area.innerHTML = "";
+        }
+    }
+
+    // --- LOGICA ADM ---
+    function carregarCombosAdm() {
+        const mI = document.getElementById('mesIni'), mF = document.getElementById('mesFim'), aI = document.getElementById('anoIni'), aF = document.getElementById('anoFim'), selIgrRod = document.getElementById('selIgrejaRodizio');
+        mI.innerHTML = ""; mF.innerHTML = ""; aI.innerHTML = ""; aF.innerHTML = "";
+        nomesMeses.forEach((m, i) => {
+            mI.innerHTML += `<option value="${i}" ${i==config.mesIni?'selected':''}>${m}</option>`;
+            mF.innerHTML += `<option value="${i}" ${i==config.mesFim?'selected':''}>${m}</option>`;
+        });
+        for(let i=2026; i<=2030; i++) {
+            aI.innerHTML += `<option value="${i}" ${i==config.anoIni?'selected':''}>${i}</option>`;
+            aF.innerHTML += `<option value="${i}" ${i==config.anoFim?'selected':''}>${i}</option>`;
+        }
+        selIgrRod.innerHTML = "<option value=''>Selecione...</option>";
+        igrejas.forEach(igr => selIgrRod.innerHTML += `<option value="${igr}">${igr}</option>`);
+    }
+
+    function addIgreja() {
+        const nome = document.getElementById('novaIgreja').value.trim();
+        const checks = document.querySelectorAll('.dia-check:checked');
+        const dias = Array.from(checks).map(cb => parseInt(cb.value));
+        if(!nome || dias.length === 0) { toast("Preencha nome e dias!"); return; }
+        if(!igrejas.includes(nome)) {
+            igrejas.push(nome); regras[nome] = dias; listas[nome] = [];
+            salvarLocal(); carregarCombosAdm(); renderListaIgrejasAdm(); renderGridIgrejas();
+            document.getElementById('novaIgreja').value = "";
+            toast("Igreja adicionada!");
+        }
+    }
+
+    function delIgreja(idx, nome) {
+        if(confirm(`Excluir ${nome}?`)) {
+            igrejas.splice(idx, 1); delete regras[nome]; delete listas[nome];
+            salvarLocal(); renderListaIgrejasAdm(); renderGridIgrejas(); carregarCombosAdm();
+        }
+    }
+
+    function renderListaIgrejasAdm() {
+        const lista = document.getElementById('lista-igrejas-adm');
+        lista.innerHTML = "";
+        igrejas.forEach((igr, i) => {
+            const dts = regras[igr].map(d => diasSemana[d]).join(", ");
+            lista.innerHTML += `<div class="list-item"><div><b>${igr}</b><br><small>${dts}</small></div><i class="material-icons btn-del" onclick="delIgreja(${i}, '${igr}')">delete</i></div>`;
+        });
+    }
+
+    function carregarSequenciaAtual(igr) { document.getElementById('sequenciaNomes').value = igr ? listas[igr].join(", ") : ""; }
+    
+    function salvarSequenciaRodizio() {
+        const igr = document.getElementById('selIgrejaRodizio').value;
+        const txt = document.getElementById('sequenciaNomes').value;
+        if(!igr) return;
+        listas[igr] = txt.split(",").map(n => n.trim()).filter(n => n !== "");
+        salvarLocal(); toast("Sequência salva!");
+    }
+
+    function salvarPeriodo() {
+        config.mesIni = parseInt(document.getElementById('mesIni').value);
+        config.mesFim = parseInt(document.getElementById('mesFim').value);
+        config.anoIni = parseInt(document.getElementById('anoIni').value);
+        config.anoFim = parseInt(document.getElementById('anoFim').value);
+        salvarLocal(); toast("Período salvo!");
+    }
+
+    // --- VISUALIZAÇÃO ---
+    function renderGridIgrejas() {
+        const grid = document.getElementById('grid-igrejas');
+        grid.innerHTML = "";
+        igrejas.forEach(igr => grid.innerHTML += `<div class="item-card" onclick="gerarEscala(this, '${igr}')">${igr}</div>`);
+    }
+
+    function gerarEscala(el, igreja) {
+        document.querySelectorAll('.item-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        const display = document.getElementById('display-content');
+        const hoje = new Date(); hoje.setHours(0,0,0,0);
+        let html = ""; let globalIdx = 0;
+
+        for (let m = config.mesIni; m <= config.mesFim; m++) {
+            let temp = ""; let count = 0;
+            let diasNoMes = new Date(config.anoIni, m+1, 0).getDate();
+            for (let d = 1; d <= diasNoMes; d++) {
+                let dt = new Date(config.anoIni, m, d);
+                if (regras[igreja] && regras[igreja].includes(dt.getDay())) {
+                    let nome = listas[igreja][globalIdx % listas[igreja].length] || "---";
+                    if (dt >= hoje) {
+                        let dataF = `${d.toString().padStart(2,'0')}/${(m+1).toString().padStart(2,'0')}`;
+                        let idU = `ref-${igreja}-${m}-${d}`;
+                        let cl = (trocasAtivas.includes(idU) ? 'em-troca ' : '') + (confirmados.includes(idU) ? 'confirmado' : '');
+                        temp += `<div class="date-row">
+                                    <div class="date-col"><b>${dataF}</b><br><small>${diasSemana[dt.getDay()]}</small></div>
+                                    <div id="${idU}" class="name-pill ${cl}" onclick="abrirModal('${nome}', '${dataF}', '${igreja}', '${idU}')">${nome}</div>
+                                 </div>`;
+                        count++;
+                    }
+                    globalIdx++;
+                }
+            }
+            if(count > 0) html += `<div class="month-section"><div class="month-header">${nomesMeses[m]}</div>${temp}</div>`;
+        }
+        display.innerHTML = html;
+    }
+
+    function buscarMinhaEscala() {
+        let input = document.getElementById('inputBusca').value.toLowerCase();
+        let pills = document.getElementsByClassName('name-pill');
+        for (let p of pills) p.style.background = (input !== "" && p.innerText.toLowerCase().includes(input)) ? "#ffeb3b" : "white";
+    }
+
+    function abrirView(id) { 
+        document.getElementById('menu-inicial').style.display = 'none'; 
+        document.getElementById('view-login').style.display = 'none'; 
+        document.getElementById(id==='rodizio'?'view-rodizio':'view-adm').style.display = 'block'; 
+        document.getElementById('btn-home').style.display = 'flex'; 
+        renderizarAviso();
+    }
+    function abrirLogin() { document.getElementById('menu-inicial').style.display = 'none'; document.getElementById('view-login').style.display = 'block'; }
+    function validarLogin() { if(document.getElementById('user').value === 'admin' && document.getElementById('pass').value === '1234') abrirView('adm'); else toast("Senha incorreta!"); }
+    function irHome() { location.reload(); }
+    function switchTab(e, id) {
+        document.querySelectorAll('.tab-content, .tab-btn').forEach(x => x.classList.remove('active'));
+        document.getElementById(id).classList.add('active'); e.currentTarget.classList.add('active');
+    }
+
+    function abrirModal(n, d, i, id) { dadosSelecao = {nome:n, data:d, igreja:i, idElemento:id}; document.getElementById('modal-nome').innerText = n; document.getElementById('modal-opcoes').style.display='flex'; }
+    function fecharModal() { document.getElementById('modal-opcoes').style.display='none'; }
+    
+    function confirmarPresenca() { 
+        if(!confirmados.includes(dadosSelecao.idElemento)) confirmados.push(dadosSelecao.idElemento);
+        const el = document.getElementById(dadosSelecao.idElemento);
+        el.className = 'name-pill confirmado'; salvarLocal(); fecharModal(); toast('Presença Confirmada!');
+    }
+    function solicitarTroca() { 
+        if(!trocasAtivas.includes(dadosSelecao.idElemento)) trocasAtivas.push(dadosSelecao.idElemento);
+        const el = document.getElementById(dadosSelecao.idElemento);
+        el.className = 'name-pill em-troca'; salvarLocal(); fecharModal(); 
+        window.open(`https://wa.me/?text=Olá, sou ${dadosSelecao.nome}. Gostaria de solicitar troca na escala do dia ${dadosSelecao.data} na igreja ${dadosSelecao.igreja}.`);
+    }
+    function toast(m) { const s = document.getElementById("snackbar"); s.innerText = m; s.style.visibility = "visible"; setTimeout(()=>s.style.visibility="hidden", 2000); }
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Escala de Organistas</title>
+</head>
+<body>
